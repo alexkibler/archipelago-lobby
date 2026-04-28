@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Archipelago Room Manager — UI Mockup</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #1a1b18; display: flex; justify-content: center; padding: 40px 20px; min-height: 100vh; font-family: 'Courier New', Courier, monospace; }
+.container { width: 100%; max-width: 820px; }
+.meta { color: #4a4b46; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px; }
+
+:root {
+  --t-bg: #0e0f0c;
+  --t-surface: #161714;
+  --t-surface2: #1e1f1c;
+  --t-border: #2a2b27;
+  --t-border2: #3a3b36;
+  --t-text: #e8e9e2;
+  --t-muted: #7a7b74;
+  --t-dim: #3e3f3a;
+  --t-green: #a8f080;
+  --t-green-dim: #4a8030;
+  --t-green-bg: #182010;
+  --t-amber: #f0c060;
+  --t-amber-bg: #201800;
+  --t-red: #f08080;
+  --t-red-bg: #200808;
+  --t-blue: #80c0f0;
+}
+
+.t-wrap { background: var(--t-bg); border-radius: 8px; overflow: hidden; font-size: 13px; color: var(--t-text); border: 1px solid var(--t-border); }
+.t-titlebar { background: var(--t-surface); border-bottom: 1px solid var(--t-border); padding: 8px 14px; display: flex; align-items: center; gap: 8px; }
+.dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.t-wintitle { color: var(--t-muted); font-size: 11px; letter-spacing: 0.08em; margin: 0 auto; }
+.t-nav { display: flex; background: var(--t-surface); border-bottom: 1px solid var(--t-border); }
+.t-nav-item { padding: 9px 18px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--t-muted); cursor: pointer; border-right: 1px solid var(--t-border); border-bottom: 2px solid transparent; transition: color 0.1s, background 0.1s; background: transparent; border-top: none; border-left: none; font-family: monospace; }
+.t-nav-item:hover { color: var(--t-text); background: var(--t-surface2); }
+.t-nav-item.active { color: var(--t-green); border-bottom: 2px solid var(--t-green); background: var(--t-surface2); }
+.t-nav-item:focus-visible { outline: 2px solid var(--t-green); outline-offset: -2px; }
+.t-nav-end { flex: 1; display: flex; justify-content: flex-end; align-items: center; padding-right: 14px; font-size: 11px; color: var(--t-dim); letter-spacing: 0.06em; }
+.t-body { padding: 20px; }
+.t-screen { display: none; }
+.t-screen.active { display: block; }
+
+.t-section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.t-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--t-muted); }
+.t-label-accent { color: var(--t-green); }
+
+.t-btn { background: transparent; border: 1px solid var(--t-green-dim); color: var(--t-green); font-family: monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 14px; cursor: pointer; transition: all 0.1s; }
+.t-btn:hover { background: var(--t-green-bg); border-color: var(--t-green); }
+.t-btn:focus-visible { outline: 2px solid var(--t-green); outline-offset: 2px; }
+
+.t-room-list { display: flex; flex-direction: column; gap: 1px; }
+.t-room { background: var(--t-surface); border: 1px solid var(--t-border); padding: 13px 16px; cursor: pointer; transition: border-color 0.1s, background 0.1s; }
+.t-room:hover, .t-room:focus-visible { border-color: var(--t-border2); background: var(--t-surface2); outline: none; }
+.t-room:focus-visible { outline: 2px solid var(--t-green); outline-offset: 0; }
+.t-room-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+.t-room-name { font-size: 13px; color: var(--t-text); }
+.t-pill { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 8px; border: 1px solid; display: inline-block; }
+.t-pill-open { color: var(--t-green); border-color: var(--t-green-dim); background: var(--t-green-bg); }
+.t-pill-closed { color: var(--t-muted); border-color: var(--t-dim); }
+.t-room-meta { display: flex; gap: 0; flex-wrap: wrap; }
+.t-meta-item { font-size: 11px; color: var(--t-muted); padding-right: 16px; }
+.t-meta-item strong { color: var(--t-text); font-weight: normal; }
+.t-room-url { font-size: 10px; color: var(--t-dim); margin-top: 7px; border-top: 1px solid var(--t-border); padding-top: 6px; letter-spacing: 0.04em; }
+.t-room-url span { color: var(--t-green); opacity: 0.6; }
+
+.t-crumb { font-size: 11px; color: var(--t-muted); margin-bottom: 14px; cursor: pointer; letter-spacing: 0.06em; display: inline-flex; align-items: center; gap: 6px; background: transparent; border: none; font-family: monospace; padding: 0; color: var(--t-muted); }
+.t-crumb:hover { color: var(--t-green); }
+.t-crumb:focus-visible { outline: 2px solid var(--t-green); outline-offset: 2px; }
+
+.t-room-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+.t-room-title { font-size: 16px; color: var(--t-text); letter-spacing: 0.02em; }
+.t-desc { font-size: 12px; color: var(--t-muted); line-height: 1.7; margin-bottom: 16px; border-left: 2px solid var(--t-border2); padding-left: 10px; }
+
+.t-stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+.t-stat { background: var(--t-surface); border: 1px solid var(--t-border); padding: 10px 12px; }
+.t-stat-label { font-size: 10px; color: var(--t-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+.t-stat-val { font-size: 15px; color: var(--t-text); }
+.t-stat-val.accent { color: var(--t-green); font-size: 12px; }
+
+.t-upload { border: 1px dashed var(--t-border2); padding: 18px; text-align: center; margin-bottom: 16px; transition: border-color 0.15s, background 0.15s; cursor: pointer; }
+.t-upload:hover, .t-upload:focus-within { border-color: var(--t-green-dim); background: var(--t-green-bg); }
+.t-upload-title { font-size: 12px; color: var(--t-text); letter-spacing: 0.06em; margin-bottom: 4px; }
+.t-upload-sub { font-size: 11px; color: var(--t-muted); }
+.t-upload-btns { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+.t-upload-btn { background: transparent; border: 1px solid var(--t-border2); color: var(--t-muted); font-family: monospace; font-size: 11px; padding: 4px 12px; cursor: pointer; transition: all 0.1s; letter-spacing: 0.06em; }
+.t-upload-btn:hover, .t-upload-btn:focus-visible { border-color: var(--t-green-dim); color: var(--t-green); background: var(--t-green-bg); outline: none; }
+.t-upload-btn:focus-visible { outline: 2px solid var(--t-green); outline-offset: 2px; }
+
+.t-table-wrap { overflow-x: auto; }
+.t-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+.t-table thead tr { border-bottom: 1px solid var(--t-border2); }
+.t-table th { text-align: left; padding: 7px 10px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--t-muted); font-weight: normal; }
+.t-table td { padding: 10px 10px; border-bottom: 1px solid var(--t-border); color: var(--t-text); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-table tr:last-child td { border-bottom: none; }
+.t-table tbody tr:hover td { background: var(--t-surface2); }
+.t-slot-num { color: var(--t-dim); font-size: 11px; }
+.t-game-tag { display: inline-block; font-size: 10px; color: var(--t-blue); border: 1px solid #204060; background: #0a1820; padding: 2px 8px; letter-spacing: 0.04em; }
+.t-empty { color: var(--t-dim); font-style: italic; font-size: 11px; }
+.t-act-row { display: flex; gap: 4px; justify-content: flex-end; }
+.t-act { background: transparent; border: 1px solid var(--t-border); color: var(--t-muted); font-family: monospace; font-size: 11px; padding: 4px 9px; cursor: pointer; transition: all 0.1s; letter-spacing: 0.04em; }
+.t-act:focus-visible { outline: 2px solid var(--t-green); outline-offset: 1px; }
+.t-act.view:hover { border-color: #204060; color: var(--t-blue); background: #0a1820; }
+.t-act.del:hover { border-color: #602020; color: var(--t-red); background: var(--t-red-bg); }
+.t-act.rep:hover { border-color: #604020; color: var(--t-amber); background: var(--t-amber-bg); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="meta">archipelago room manager — ui reference mockup — terminal dark theme</div>
+
+  <div class="t-wrap" role="application" aria-label="Archipelago room manager">
+    <div class="t-titlebar" aria-hidden="true">
+      <span class="dot" style="background:#ff6058;"></span>
+      <span class="dot" style="background:#febc2e;"></span>
+      <span class="dot" style="background:#28c840;"></span>
+      <span class="t-wintitle">archipelago // room-manager v0.1</span>
+    </div>
+
+    <nav class="t-nav" aria-label="Main navigation">
+      <button class="t-nav-item active" id="nav-rooms" onclick="show('rooms')" aria-current="page">My_Rooms</button>
+      <button class="t-nav-item" id="nav-room" onclick="show('room')" aria-current="false">Room_View</button>
+      <div class="t-nav-end" aria-hidden="true">alex@archipelago</div>
+    </nav>
+
+    <div class="t-body">
+
+      <!-- MY ROOMS SCREEN -->
+      <div id="screen-rooms" class="t-screen active" role="main">
+        <div class="t-section-head">
+          <span class="t-label">// <span class="t-label-accent">my_rooms</span> (3 total)</span>
+          <button class="t-btn" aria-label="Create a new room">+ New_Room</button>
+        </div>
+        <div class="t-room-list" role="list">
+          <div class="t-room" role="listitem" tabindex="0"
+            aria-label="Spring Async 2025, open, closes June 15, 24 of 32 slots filled"
+            onclick="show('room')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){show('room')}">
+            <div class="t-room-top">
+              <span class="t-room-name">Spring Async 2025</span>
+              <span class="t-pill t-pill-open">Open</span>
+            </div>
+            <div class="t-room-meta">
+              <span class="t-meta-item">Closes&nbsp;<strong>Jun 15, 2025</strong></span>
+              <span class="t-meta-item">Slots&nbsp;<strong>24 / 32</strong></span>
+              <span class="t-meta-item">Per user&nbsp;<strong>3</strong></span>
+            </div>
+            <div class="t-room-url"><span>archipelago.gg/room/</span>spr25-async</div>
+          </div>
+          <div class="t-room" role="listitem" tabindex="0" aria-label="Zelda Multiworld 4, closed, 16 of 16 slots filled">
+            <div class="t-room-top">
+              <span class="t-room-name">Zelda Multiworld #4</span>
+              <span class="t-pill t-pill-closed">Closed</span>
+            </div>
+            <div class="t-room-meta">
+              <span class="t-meta-item">Closed&nbsp;<strong>Feb 1, 2025</strong></span>
+              <span class="t-meta-item">Slots&nbsp;<strong>16 / 16</strong></span>
+              <span class="t-meta-item">Per user&nbsp;<strong>2</strong></span>
+            </div>
+            <div class="t-room-url"><span>archipelago.gg/room/</span>zelda-mw4</div>
+          </div>
+          <div class="t-room" role="listitem" tabindex="0" aria-label="Friends Only January, closed, 8 of 8 slots filled">
+            <div class="t-room-top">
+              <span class="t-room-name">Friends Only Jan</span>
+              <span class="t-pill t-pill-closed">Closed</span>
+            </div>
+            <div class="t-room-meta">
+              <span class="t-meta-item">Closed&nbsp;<strong>Jan 20, 2025</strong></span>
+              <span class="t-meta-item">Slots&nbsp;<strong>8 / 8</strong></span>
+              <span class="t-meta-item">Per user&nbsp;<strong>1</strong></span>
+            </div>
+            <div class="t-room-url"><span>archipelago.gg/room/</span>friends-jan25</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROOM PAGE SCREEN -->
+      <div id="screen-room" class="t-screen" role="main">
+        <button class="t-crumb" onclick="show('rooms')" aria-label="Back to My Rooms">&#8592; my_rooms</button>
+
+        <div class="t-room-header">
+          <h1 class="t-room-title">Spring Async 2025</h1>
+          <span class="t-pill t-pill-open">Open</span>
+        </div>
+        <p class="t-desc">A relaxed async multiworld for spring — all game genres welcome. Submit your YAML before the deadline and we'll generate the room once slots fill.</p>
+
+        <div class="t-stat-row" role="list" aria-label="Room details">
+          <div class="t-stat" role="listitem"><div class="t-stat-label">URL slug</div><div class="t-stat-val accent">spr25-async</div></div>
+          <div class="t-stat" role="listitem"><div class="t-stat-label">Slots</div><div class="t-stat-val">24 / 32</div></div>
+          <div class="t-stat" role="listitem"><div class="t-stat-label">Per user</div><div class="t-stat-val">3</div></div>
+          <div class="t-stat" role="listitem"><div class="t-stat-label">Closes</div><div class="t-stat-val">Jun 15</div></div>
+        </div>
+
+        <div class="t-upload" role="region" aria-label="File upload area" tabindex="0">
+          <div class="t-upload-title">&#8679; Drop files here</div>
+          <div class="t-upload-sub">.apworld and .yaml accepted</div>
+          <div class="t-upload-btns">
+            <button class="t-upload-btn" aria-label="Browse for .apworld file">Browse .apworld</button>
+            <button class="t-upload-btn" aria-label="Browse for .yaml file">Browse .yaml</button>
+          </div>
+        </div>
+
+        <div class="t-section-head" style="margin-bottom:10px;">
+          <span class="t-label">// <span class="t-label-accent">slots</span> (24 filled, 8 open)</span>
+        </div>
+        <div class="t-table-wrap">
+          <table class="t-table" aria-label="Room slots">
+            <thead>
+              <tr>
+                <th scope="col" style="width:34px;">#</th>
+                <th scope="col">Slot name</th>
+                <th scope="col">Game</th>
+                <th scope="col" style="width:110px;text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="t-slot-num">01</td>
+                <td>Silvers</td>
+                <td><span class="t-game-tag">A Link to the Past</span></td>
+                <td>
+                  <div class="t-act-row" role="group" aria-label="Actions for slot Silvers">
+                    <button class="t-act view" aria-label="Download YAML for Silvers">DL</button>
+                    <button class="t-act rep" aria-label="Replace YAML for Silvers">REP</button>
+                    <button class="t-act del" aria-label="Delete slot Silvers">DEL</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="t-slot-num">02</td>
+                <td>Corvid</td>
+                <td><span class="t-game-tag">Super Metroid</span></td>
+                <td>
+                  <div class="t-act-row" role="group" aria-label="Actions for slot Corvid">
+                    <button class="t-act view" aria-label="Download YAML for Corvid">DL</button>
+                    <button class="t-act rep" aria-label="Replace YAML for Corvid">REP</button>
+                    <button class="t-act del" aria-label="Delete slot Corvid">DEL</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="t-slot-num">03</td>
+                <td>Foxglove</td>
+                <td><span class="t-game-tag">Hollow Knight</span></td>
+                <td>
+                  <div class="t-act-row" role="group" aria-label="Actions for slot Foxglove">
+                    <button class="t-act view" aria-label="Download YAML for Foxglove">DL</button>
+                    <button class="t-act rep" aria-label="Replace YAML for Foxglove">REP</button>
+                    <button class="t-act del" aria-label="Delete slot Foxglove">DEL</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="t-slot-num">04</td>
+                <td class="t-empty" aria-label="Empty slot">— empty —</td>
+                <td></td><td></td>
+              </tr>
+              <tr>
+                <td class="t-slot-num">05</td>
+                <td class="t-empty" aria-label="Empty slot">— empty —</td>
+                <td></td><td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(s) {
+  document.getElementById('screen-rooms').classList.toggle('active', s === 'rooms');
+  document.getElementById('screen-room').classList.toggle('active', s === 'room');
+  document.getElementById('nav-rooms').classList.toggle('active', s === 'rooms');
+  document.getElementById('nav-room').classList.toggle('active', s === 'room');
+  document.getElementById('nav-rooms').setAttribute('aria-current', s === 'rooms' ? 'page' : 'false');
+  document.getElementById('nav-room').setAttribute('aria-current', s === 'room' ? 'page' : 'false');
+}
+</script>
+</body>
+</html>
